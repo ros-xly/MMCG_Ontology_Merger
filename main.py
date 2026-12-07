@@ -13,22 +13,49 @@ from merger.writer import (
 )
 
 
-INPUT_FOLDER = Path(
-    "input"
-)
-
-OUTPUT_FILE = Path(
-    "output/MMCG_Enterprise_Ontology.ttl"
-)
-
-
 def main():
 
-    ttl_files = list(
-        INPUT_FOLDER.glob(
-            "*.ttl"
-        )
+    #
+    # Ask user for folder
+    #
+
+    input_folder = Path(
+        input(
+            "\nEnter folder containing TTL files: "
+        ).strip().strip('"')
     )
+
+    #
+    # Validate folder
+    #
+
+    if not input_folder.exists():
+
+        raise ValueError(
+            f"Folder does not exist:\n{input_folder}"
+        )
+
+    #
+    # Find all TTLs
+    #
+
+    ttl_files = list(
+        input_folder.rglob("*.ttl")
+    )
+
+    print(
+        f"\nLooking in:\n{input_folder}"
+    )
+
+    print(
+        f"\nFound {len(ttl_files)} TTL files"
+    )
+
+    for file in ttl_files:
+
+        print(
+            f" - {file.name}"
+        )
 
     if not ttl_files:
 
@@ -36,41 +63,70 @@ def main():
             "No TTL files found."
         )
 
-    print(
-        f"Found {len(ttl_files)} files"
-    )
+    #
+    # Load ontologies
+    #
 
     graphs = []
 
     for file in ttl_files:
 
         print(
-            f"Loading {file.name}"
+            f"\nLoading {file.name}"
         )
 
         graphs.append(
             load_ttl(file)
         )
 
+    #
+    # Merge
+    #
+
     merged_graph = merge_graphs(
         graphs
     )
 
-    OUTPUT_FILE.parent.mkdir(
-        exist_ok=True
+    #
+    # Output file
+    #
+
+    output_file = (
+        input_folder /
+        "Merged_Enterprise_Ontology.ttl"
     )
 
     save_graph(
         merged_graph,
-        OUTPUT_FILE
+        output_file
+    )
+
+    #
+    # Complete
+    #
+
+    print(
+        "\n=================================="
     )
 
     print(
-        f"\nMerged ontology saved to:\n{OUTPUT_FILE}"
+        "MERGE COMPLETE"
     )
 
     print(
-        f"\nTriples: {len(merged_graph)}"
+        "=================================="
+    )
+
+    print(
+        f"\nOutput file:\n{output_file}"
+    )
+
+    print(
+        f"\nTotal RDF triples:\n{len(merged_graph)}"
+    )
+
+    input(
+        "\nPress Enter to close..."
     )
 
 
